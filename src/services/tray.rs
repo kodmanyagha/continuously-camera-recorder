@@ -1,6 +1,7 @@
+use crate::language::t;
 use crate::models::AppEvent;
 use async_channel::Sender;
-use ksni::blocking::TrayMethods as _;
+use ksni::blocking::{Handle, TrayMethods as _};
 use ksni::menu::StandardItem;
 use ksni::{Icon, MenuItem};
 
@@ -10,16 +11,16 @@ const RING_END_RADIUS: i32 = 15;
 const WHITE: [u8; 4] = [255, 255, 255, 255];
 const CLEAR: [u8; 4] = [0, 0, 0, 0];
 
-struct AppTray {
+pub struct AppTray {
     events: Sender<AppEvent>,
 }
 
-pub fn start(events: Sender<AppEvent>, wait_for_desktop: bool) -> bool {
+pub fn start(events: Sender<AppEvent>, wait_for_desktop: bool) -> Option<Handle<AppTray>> {
     match (AppTray { events }).assume_sni_available(wait_for_desktop).spawn() {
-        Ok(_) => true,
+        Ok(tray) => Some(tray),
         Err(error) => {
             tracing::warn!("tray gösterilemedi: {error}");
-            false
+            None
         }
     }
 }
@@ -42,13 +43,13 @@ impl ksni::Tray for AppTray {
     }
 
     fn menu(&self) -> Vec<MenuItem<Self>> {
-        vec![menu_item("Aç", AppEvent::Show), menu_item("Çık", AppEvent::Quit)]
+        vec![menu_item(t("tray_open"), AppEvent::Show), menu_item(t("quit"), AppEvent::Quit)]
     }
 }
 
-fn menu_item(label: &str, event: AppEvent) -> MenuItem<AppTray> {
+fn menu_item(label: String, event: AppEvent) -> MenuItem<AppTray> {
     StandardItem {
-        label: label.into(),
+        label,
         activate: Box::new(move |tray: &mut AppTray| {
             let _ = tray.events.try_send(event);
         }),

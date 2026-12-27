@@ -1,4 +1,5 @@
 use super::{CameraConfig, VideoFormat};
+use crate::language::Language;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -6,6 +7,7 @@ use std::time::Duration;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    pub language: Language,
     pub format: VideoFormat,
     pub folder: PathBuf,
     pub show_time: bool,
@@ -59,6 +61,7 @@ impl Default for Settings {
     fn default() -> Self {
         let videos = dirs::video_dir().or_else(dirs::home_dir).unwrap_or_else(|| PathBuf::from("."));
         Self {
+            language: Language::of_system(),
             format: VideoFormat::Mp4,
             folder: videos.join("Continuously Camera Recorder"),
             show_time: true,

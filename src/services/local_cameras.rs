@@ -1,3 +1,4 @@
+use crate::language::t;
 use std::fs::File;
 use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
@@ -49,7 +50,7 @@ fn read_device_info(path: &Path) -> Option<DeviceInfo> {
 fn short_name(card: &str) -> String {
     let card = card.trim_end_matches('\0');
     let name = card.rsplit(": ").next().unwrap_or(card).trim();
-    if name.is_empty() { "Kamera".into() } else { name.into() }
+    if name.is_empty() { t("camera") } else { name.into() }
 }
 
 fn video_number(path: &Path) -> Option<u32> {
@@ -85,7 +86,7 @@ mod tests {
     fn makes_short_names() {
         assert_eq!(short_name("FHD Camera: FHD IR Camera\0\0"), "FHD IR Camera");
         assert_eq!(short_name("NVbroadcast\0"), "NVbroadcast");
-        assert_eq!(short_name("\0\0"), "Kamera");
+        assert_eq!(short_name("\0\0"), t("camera"));
     }
 
     #[test]

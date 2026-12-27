@@ -1,4 +1,5 @@
 use super::camera_bar::add_button;
+use crate::language::t;
 use crate::models::CameraState;
 use crate::views::main_window::MainWindow;
 use gpui_kit::component::v_flex;
@@ -7,9 +8,9 @@ use std::sync::Arc;
 
 pub fn state_text(state: &CameraState) -> String {
     match state {
-        CameraState::Connecting | CameraState::Working(_) => "Kameraya bağlanılıyor...".into(),
-        CameraState::Retrying(reason) => format!("{reason}\nYeniden deneniyor..."),
-        CameraState::Stopped => "Kayıt durduruldu.".into(),
+        CameraState::Connecting | CameraState::Working(_) => t("connecting_to_camera"),
+        CameraState::Retrying(reason) => format!("{reason}\n{}", t("trying_again")),
+        CameraState::Stopped => t("recording_stopped"),
     }
 }
 
@@ -18,10 +19,7 @@ impl MainWindow {
         let area =
             v_flex().flex_1().min_h_0().items_center().justify_center().bg(black()).text_color(white());
         if self.settings.cameras.is_empty() {
-            return area
-                .gap_4()
-                .child("Henüz kamera eklenmedi. Kayıt için önce bir kamera ekle.")
-                .child(add_button("add-first-camera", cx));
+            return area.gap_4().child(t("add_camera_first")).child(add_button("add-first-camera", cx));
         }
         match &self.picture {
             Some(picture) => area.child(img(picture.clone()).size_full().object_fit(ObjectFit::Contain)),

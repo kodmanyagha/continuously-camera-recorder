@@ -1,3 +1,4 @@
+use crate::language::t;
 use crate::models::CameraKind;
 use crate::services::local_cameras;
 use gpui_kit::component::button::Button;
@@ -27,7 +28,7 @@ impl Source {
 pub fn camera_menu(selected: &Selected) -> impl IntoElement {
     let label = match &*selected.borrow() {
         Some(source) => source.name.clone(),
-        None => "Kamera seç".into(),
+        None => t("choose_camera"),
     };
     let selected = selected.clone();
     Button::new("camera-source").outline().label(label).dropdown_caret(true).dropdown_menu(

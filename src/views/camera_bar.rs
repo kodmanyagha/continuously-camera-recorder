@@ -1,4 +1,5 @@
 use super::{camera_dialog, delete_dialog};
+use crate::language::t;
 use crate::models::CameraConfig;
 use crate::views::main_window::MainWindow;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
@@ -54,20 +55,20 @@ fn add_camera(
 pub fn add_button(id: &'static str, cx: &mut Context<MainWindow>) -> Button {
     Button::new(id)
         .outline()
-        .label("Kamera konfigürasyonu ekle")
+        .label(t("add_camera"))
         .on_click(cx.listener(|_, _, window, cx| camera_dialog::open(None, window, cx)))
 }
 
 fn edit_button(camera: CameraConfig, cx: &mut Context<MainWindow>) -> Button {
     Button::new("edit-camera")
         .ghost()
-        .label("Düzenle")
+        .label(t("edit"))
         .on_click(cx.listener(move |_, _, window, cx| camera_dialog::open(Some(camera.clone()), window, cx)))
 }
 
 fn delete_button(camera: CameraConfig, cx: &mut Context<MainWindow>) -> Button {
     Button::new("delete-camera")
         .ghost()
-        .label("Sil")
+        .label(t("delete"))
         .on_click(cx.listener(move |_, _, window, cx| delete_dialog::open(&camera, window, cx)))
 }

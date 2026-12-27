@@ -1,3 +1,4 @@
+use crate::language::{t, t_with};
 use crate::services::clip;
 use crate::views::main_window::MainWindow;
 use anyhow::Result;
@@ -28,15 +29,17 @@ impl MainWindow {
 
     fn show_save_result(&self, result: Result<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
         match result {
-            Ok(video) => self.show_success(format!("Kalıcı yapıldı: {}", video.display()), window, cx),
-            Err(e) => self.show_error(format!("Kalıcı yapılamadı: {e:#}"), window, cx),
+            Ok(video) => {
+                self.show_success(t_with("saved", &[("file", &video.display().to_string())]), window, cx)
+            }
+            Err(e) => self.show_error(t_with("save_failed", &[("reason", &format!("{e:#}"))]), window, cx),
         }
     }
 
     pub fn open_last_video(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match clip::last_video(&self.settings.folder) {
             Some(video) => cx.reveal_path(&video),
-            None => self.show_error("Henüz kalıcı kayıt yok".into(), window, cx),
+            None => self.show_error(t("no_saved_video"), window, cx),
         }
     }
 
@@ -44,7 +47,7 @@ impl MainWindow {
         let folder = &self.settings.folder;
         match std::fs::create_dir_all(folder) {
             Ok(()) => cx.open_with_system(folder),
-            Err(e) => self.show_error(format!("Klasör açılamadı: {e}"), window, cx),
+            Err(e) => self.show_error(t_with("folder_failed", &[("reason", &e.to_string())]), window, cx),
         }
     }
 }

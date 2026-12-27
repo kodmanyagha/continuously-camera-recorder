@@ -15,7 +15,17 @@ Kamera eklenmeden kayıt yapılmaz. Bağlantı koparsa 2 saniyede bir yeniden de
 iPhone için DroidCam'i aç ve ekranda açık bırak. USB'de telefon sorarsa "Güven"e bas.
 
 Pencereyi kapatınca kayıt durmaz, uygulama sistem tepsisinde (tray) çalışır. Oradan "Aç" ile geri
-gelir, "Çık" ile kapanır.
+gelir, "Çıkış" ile kapanır.
+
+## Menü ve kısayollar
+
+Üstte Dosya, Düzen, Görünüm ve Yardım menüleri var. Kısayolların listesi: Yardım > Kısayollar.
+`Ctrl+Q` uygulamayı tamamen kapatır ve kaydı durdurur, `Ctrl+W` sadece pencereyi kapatır.
+
+## Dil
+
+Türkçe ve İngilizce var: Görünüm > Dil. İlk açılışta sistemin dili kullanılır.
+Metinler `src/language/tr.toml` ve `src/language/en.toml` dosyalarında, derlerken programın içine girer.
 
 ## Kurulum
 

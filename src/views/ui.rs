@@ -8,7 +8,7 @@ pub fn small_text(text: impl Into<SharedString>, cx: &App) -> Div {
     div().text_xs().text_color(cx.theme().muted_foreground).child(text.into())
 }
 
-pub fn field(label: &'static str, content: impl IntoElement, cx: &App) -> Div {
+pub fn field(label: String, content: impl IntoElement, cx: &App) -> Div {
     v_flex().gap_1().child(small_text(label, cx)).child(content)
 }
 

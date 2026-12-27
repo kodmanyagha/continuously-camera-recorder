@@ -2,6 +2,7 @@ use super::camera_menu::{Selected, Source, camera_menu};
 use super::camera_preview::CameraPreview;
 use super::minutes_menu::minutes_menu;
 use super::ui::{choice, error_text, field, text_box};
+use crate::language::t;
 use crate::models::{CameraConfig, CameraKind, VideoSize};
 use crate::views::main_window::MainWindow;
 use anyhow::{Context as _, Result, ensure};
@@ -51,11 +52,11 @@ impl CameraForm {
     pub fn read(&self, cx: &App) -> Result<CameraConfig> {
         let value = |input: &Entity<InputState>| input.read(cx).value().trim().to_string();
         let name = value(&self.name);
-        ensure!(!name.is_empty(), "Kameraya bir ad ver");
-        let source = self.source.borrow().clone().context("Listeden bir kamera seç")?;
+        ensure!(!name.is_empty(), t("name_needed"));
+        let source = self.source.borrow().clone().with_context(|| t("camera_needed"))?;
         let phone_ip = value(&self.phone_ip);
         if source.kind == CameraKind::Wifi {
-            phone_ip.parse::<IpAddr>().context("IP adresi hatalı. Örnek: 192.168.1.25")?;
+            phone_ip.parse::<IpAddr>().with_context(|| t("wrong_ip"))?;
         }
         Ok(CameraConfig {
             id: self.id.clone(),
@@ -64,7 +65,7 @@ impl CameraForm {
             device: source.device,
             device_name: source.name,
             phone_ip,
-            port: value(&self.port).parse().context("Port hatalı")?,
+            port: value(&self.port).parse().with_context(|| t("wrong_port"))?,
             fps: self.fps.get(),
             minutes: self.minutes.get(),
             size: self.size.get(),
@@ -77,24 +78,22 @@ impl CameraForm {
             .flex_1()
             .min_w_0()
             .gap_3()
-            .child(field("Kamera adı", Input::new(&self.name), cx))
-            .child(field("Kamera", h_flex().child(camera_menu(&self.source)), cx))
+            .child(field(t("camera_name"), Input::new(&self.name), cx))
+            .child(field(t("camera"), h_flex().child(camera_menu(&self.source)), cx))
             .children(kind.map(|kind| self.camera_settings(kind, cx)))
             .children(error_text(&self.error.borrow(), cx));
-        h_flex().items_start().gap_4().child(fields).child(field("Görüntü", self.preview.clone(), cx))
+        h_flex().items_start().gap_4().child(fields).child(field(t("picture"), self.preview.clone(), cx))
     }
 
     fn camera_settings(self: &Rc<Self>, kind: CameraKind, cx: &App) -> Div {
         let (wifi, droidcam) = (kind == CameraKind::Wifi, kind != CameraKind::Local);
         v_flex()
             .gap_3()
-            .children(wifi.then(|| {
-                field("iPhone IP adresi (DroidCam ekranında yazar)", Input::new(&self.phone_ip), cx)
-            }))
-            .children(droidcam.then(|| field("DroidCam portu", Input::new(&self.port), cx)))
-            .child(field("Çözünürlük", self.size_buttons(), cx))
-            .child(field("FPS", self.fps_buttons(), cx))
-            .child(field("Ne kadarı saklansın", minutes_menu(&self.minutes, cx), cx))
+            .children(wifi.then(|| field(t("phone_ip"), Input::new(&self.phone_ip), cx)))
+            .children(droidcam.then(|| field(t("phone_port"), Input::new(&self.port), cx)))
+            .child(field(t("resolution"), self.size_buttons(), cx))
+            .child(field(t("fps"), self.fps_buttons(), cx))
+            .child(field(t("keep_how_long"), minutes_menu(&self.minutes, cx), cx))
     }
 
     fn size_buttons(self: &Rc<Self>) -> Div {

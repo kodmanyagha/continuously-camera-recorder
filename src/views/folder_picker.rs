@@ -1,3 +1,4 @@
+use crate::language::t;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::h_flex;
 use gpui_kit::component::input::{Input, InputState};
@@ -7,7 +8,7 @@ pub fn folder_picker(folder: &Entity<InputState>) -> impl IntoElement {
     let input = folder.clone();
     let button = Button::new("pick-folder")
         .outline()
-        .label("Seç...")
+        .label(t("choose"))
         .on_click(move |_, window, cx| pick(input.clone(), window, cx));
     h_flex().gap_2().child(div().flex_1().child(Input::new(folder))).child(button)
 }
@@ -17,7 +18,7 @@ fn pick(input: Entity<InputState>, window: &mut Window, cx: &mut App) {
         files: false,
         directories: true,
         multiple: false,
-        prompt: Some("Kayıt klasörünü seç".into()),
+        prompt: Some(t("choose_folder").into()),
     });
     window
         .spawn(cx, async move |cx| {

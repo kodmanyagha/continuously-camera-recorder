@@ -1,3 +1,4 @@
+use crate::language::t_with;
 use crate::models::Settings;
 use anyhow::{Context, Result};
 use std::path::PathBuf;
@@ -15,7 +16,8 @@ pub fn load() -> Result<Settings> {
         return Ok(Settings::default());
     }
     let text = std::fs::read_to_string(&path)?;
-    toml::from_str(&text).with_context(|| format!("ayar dosyası hatalı: {}", path.display()))
+    toml::from_str(&text)
+        .with_context(|| t_with("settings_file_wrong", &[("file", &path.display().to_string())]))
 }
 
 pub fn save(settings: &Settings) -> Result<()> {
@@ -24,7 +26,7 @@ pub fn save(settings: &Settings) -> Result<()> {
         std::fs::create_dir_all(folder)?;
     }
     std::fs::write(&path, toml::to_string_pretty(settings)?)
-        .with_context(|| format!("ayar dosyası yazılamadı: {}", path.display()))
+        .with_context(|| t_with("settings_file_failed", &[("file", &path.display().to_string())]))
 }
 
 #[cfg(test)]

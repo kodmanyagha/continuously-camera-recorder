@@ -1,5 +1,6 @@
 use super::camera_menu::Selected;
 use super::picture::state_text;
+use crate::language::t;
 use crate::models::{CameraConfig, CameraKind, CameraState, VideoSize};
 use crate::services::camera::Camera;
 use crate::views::main_window::MainWindow;
@@ -136,10 +137,10 @@ impl CameraPreview {
 
     fn picture_or_text(&self, cx: &App) -> (Option<Arc<RenderImage>>, String) {
         if self.source.borrow().is_none() {
-            return (None, "Kamera seçince görüntüsü burada görünür.".into());
+            return (None, t("preview_needs_camera"));
         }
         let Some(camera) = self.chosen_camera(cx) else {
-            return (None, "IP adresi ve port doğru olunca görüntü burada görünür.".into());
+            return (None, t("preview_needs_address"));
         };
         let main = self.main.read(cx);
         if main.is_using(&camera) {

@@ -1,4 +1,5 @@
 use super::usb;
+use crate::language::{t, t_with};
 use crate::models::{CameraConfig, CameraKind};
 use anyhow::{Context, Result, bail};
 use std::io::{Read, Write};
@@ -14,15 +15,15 @@ pub fn open(camera: &CameraConfig) -> Result<Box<dyn Connection>> {
     match camera.kind {
         CameraKind::Usb => Ok(Box::new(usb::connect(camera.port)?)),
         CameraKind::Wifi => Ok(Box::new(connect_wifi(&camera.phone_ip, camera.port)?)),
-        CameraKind::Local => bail!("Bu kamera DroidCam ile çalışmıyor"),
+        CameraKind::Local => bail!(t("not_droidcam")),
     }
 }
 
 fn connect_wifi(ip: &str, port: u16) -> Result<TcpStream> {
-    let ip = ip.parse().context("Kamera ayarından iPhone'un IP adresini gir (DroidCam ekranında yazar)")?;
+    let ip = ip.parse().with_context(|| t("enter_phone_ip"))?;
     let address = SocketAddr::new(ip, port);
     let socket = TcpStream::connect_timeout(&address, TIMEOUT)
-        .with_context(|| format!("{address} adresine bağlanılamadı. DroidCam açık mı?"))?;
+        .with_context(|| t_with("connect_failed", &[("address", &address.to_string())]))?;
     socket.set_read_timeout(Some(TIMEOUT))?;
     socket.set_write_timeout(Some(TIMEOUT))?;
     Ok(socket)

@@ -1,4 +1,5 @@
 use super::{encoder, parts};
+use crate::language::{t, t_with};
 use crate::models::{VideoKind, VideoSize};
 use anyhow::{Context, Result};
 use std::io::Write;
@@ -14,8 +15,9 @@ pub struct Recorder {
 
 impl Recorder {
     pub fn start(folder: &Path, size: VideoSize, fps: u32, show_time: bool) -> Result<Self> {
-        std::fs::create_dir_all(folder)
-            .with_context(|| format!("Kayıt klasörü açılamadı: {}", folder.display()))?;
+        std::fs::create_dir_all(folder).with_context(|| {
+            t_with("recording_folder_failed", &[("folder", &folder.display().to_string())])
+        })?;
         let kind = VideoKind { size: make_even(size), fps };
         let mut ffmpeg = Command::new("ffmpeg")
             .args(["-loglevel", "error", "-y"])
@@ -28,14 +30,14 @@ impl Recorder {
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .spawn()
-            .context("ffmpeg çalıştırılamadı. Kurulu mu?")?;
+            .with_context(|| t("ffmpeg_failed"))?;
         let input = ffmpeg.stdin.take();
         Ok(Self { ffmpeg, input })
     }
 
     pub fn write(&mut self, frame: &[u8]) -> Result<()> {
-        let input = self.input.as_mut().context("kayıt kapalı")?;
-        input.write_all(frame).context("Kayıt durdu: ffmpeg kapandı (disk dolu olabilir)")
+        let input = self.input.as_mut().with_context(|| t("recorder_closed"))?;
+        input.write_all(frame).with_context(|| t("recorder_stopped"))
     }
 }
 

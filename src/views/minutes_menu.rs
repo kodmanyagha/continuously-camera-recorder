@@ -1,4 +1,5 @@
 use super::ui::small_text;
+use crate::language::t_with;
 use crate::models::keep_minutes::{CHOICES, label};
 use crate::services::recorder::max_gigabytes;
 use gpui_kit::component::button::Button;
@@ -15,7 +16,7 @@ pub fn minutes_menu(minutes: &Rc<Cell<u64>>, cx: &App) -> impl IntoElement {
         .label(label(minutes.get()))
         .dropdown_caret(true)
         .dropdown_menu(move |menu, _, _| add_choices(menu, &selected));
-    let space = format!("Diskte en fazla {:.1} GB yer tutar.", max_gigabytes(minutes.get()));
+    let space = t_with("disk_space", &[("size", &format!("{:.1}", max_gigabytes(minutes.get())))]);
     v_flex().gap_1().items_start().child(button).child(small_text(space, cx))
 }
 

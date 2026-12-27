@@ -1,9 +1,10 @@
+use crate::language::t_with;
 pub const CHOICES: [u64; 11] = [5, 10, 15, 20, 30, 60, 120, 180, 360, 720, 1440];
 
 pub fn label(minutes: u64) -> String {
     match whole_hours(minutes) {
-        Some(hours) => format!("{hours} saat"),
-        None => format!("{minutes} dakika"),
+        Some(hours) => t_with("hours", &[("count", &hours.to_string())]),
+        None => t_with("minutes", &[("count", &minutes.to_string())]),
     }
 }
 
@@ -17,7 +18,7 @@ mod tests {
 
     #[test]
     fn writes_minutes_and_hours() {
-        assert_eq!(label(60), "60 dakika");
-        assert_eq!(label(1440), "24 saat");
+        assert_eq!(label(60), "60 minutes");
+        assert_eq!(label(1440), "24 hours");
     }
 }

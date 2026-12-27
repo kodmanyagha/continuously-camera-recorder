@@ -1,5 +1,6 @@
 use super::connection::Connection;
 use super::frames::FrameSource;
+use crate::language::t;
 use crate::models::VideoSize;
 use anyhow::{Context, Result, bail};
 
@@ -16,9 +17,7 @@ impl DroidCam {
     pub fn start(mut connection: Box<dyn Connection>, wanted: VideoSize) -> Result<Self> {
         connection.write_all(format!("CMD /v3/video/jpg/{wanted}").as_bytes())?;
         let mut header = [0; HEADER_LEN];
-        connection
-            .read_exact(&mut header)
-            .context("DroidCam yanıt vermedi. Başka bir program kullanıyor olabilir")?;
+        connection.read_exact(&mut header).with_context(|| t("phone_no_answer"))?;
         Ok(Self { connection, size: read_size(&header)? })
     }
 }
@@ -30,13 +29,13 @@ impl FrameSource for DroidCam {
 
     fn next_frame(&mut self) -> Result<Vec<u8>> {
         let mut length = [0; 4];
-        self.connection.read_exact(&mut length).context("Görüntü kesildi")?;
+        self.connection.read_exact(&mut length).with_context(|| t("picture_lost"))?;
         let length = u32::from_le_bytes(length) as usize;
         if length == 0 || length > MAX_FRAME {
-            bail!("DroidCam'den bozuk veri geldi");
+            bail!(t("phone_bad_data"));
         }
         let mut frame = vec![0; length];
-        self.connection.read_exact(&mut frame).context("Görüntü kesildi")?;
+        self.connection.read_exact(&mut frame).with_context(|| t("picture_lost"))?;
         Ok(frame)
     }
 }
@@ -46,7 +45,7 @@ fn read_size(header: &[u8; HEADER_LEN]) -> Result<VideoSize> {
     let height = u32::from(u16::from_be_bytes([header[2], header[3]]));
     let ok = 1..=MAX_SIDE;
     if !ok.contains(&width) || !ok.contains(&height) {
-        bail!("DroidCam beklenmeyen bir yanıt verdi. Uygulama meşgul olabilir");
+        bail!(t("phone_strange_answer"));
     }
     Ok(VideoSize { width, height })
 }

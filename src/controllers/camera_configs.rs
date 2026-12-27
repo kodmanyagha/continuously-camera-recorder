@@ -1,3 +1,4 @@
+use crate::language::{t, t_with};
 use crate::models::{CameraConfig, CameraState};
 use crate::views::main_window::MainWindow;
 use anyhow::{Result, ensure};
@@ -20,7 +21,7 @@ impl MainWindow {
         cx: &mut Context<Self>,
     ) -> Result<()> {
         let same_name = |other: &CameraConfig| other.name == camera.name && other.id != camera.id;
-        ensure!(!self.settings.cameras.iter().any(same_name), "Bu adda bir kamera zaten var");
+        ensure!(!self.settings.cameras.iter().any(same_name), t("name_used"));
         let (old_plan, old_count) = (self.settings.plan(), self.settings.cameras.len());
         let name = camera.name.clone();
         self.settings.add_or_update_camera(camera);
@@ -32,7 +33,7 @@ impl MainWindow {
             self.start_camera(cx);
         }
         if is_new && !is_first {
-            self.show_success(format!("{name} eklendi. Üstteki listeden seçebilirsin."), window, cx);
+            self.show_success(t_with("camera_added", &[("name", &name)]), window, cx);
         }
         cx.notify();
         Ok(())

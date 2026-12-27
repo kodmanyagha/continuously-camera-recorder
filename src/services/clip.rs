@@ -1,11 +1,12 @@
 use super::parts::{self, Part};
 use super::{ffmpeg, same_kind};
+use crate::language::t;
 use crate::models::{Settings, VideoFormat};
 use anyhow::{Context, Result};
 use std::path::{Path, PathBuf};
 
 pub fn save(settings: &Settings) -> Result<PathBuf> {
-    let plan = settings.plan().context("Önce bir kamera ekle")?;
+    let plan = settings.plan().with_context(|| t("camera_first"))?;
     let _lock = parts::PARTS_LOCK.lock();
     let (parts, _) = parts::split_old(parts::list(&plan.parts_folder), plan.keep);
     let work_folder = plan.parts_folder.join("work");
@@ -17,7 +18,7 @@ pub fn save(settings: &Settings) -> Result<PathBuf> {
 }
 
 fn make_video(parts: &[Part], work_folder: &Path, name: &str, settings: &Settings) -> Result<PathBuf> {
-    let kind = same_kind::best_kind(parts).context("Henüz kaydedilecek görüntü yok")?;
+    let kind = same_kind::best_kind(parts).with_context(|| t("nothing_to_save"))?;
     let files = same_kind::make_same_kind(parts, kind, work_folder)?;
     let time = chrono::Local::now().format("%Y-%m-%d_%H-%M-%S");
     let extension = settings.format.extension();

@@ -1,3 +1,4 @@
+use crate::language::t_with;
 use crate::models::{CameraState, Settings};
 use crate::services;
 use crate::views::main_window::MainWindow;
@@ -15,8 +16,9 @@ impl MainWindow {
     }
 
     pub fn save_settings(&self, window: &mut Window, cx: &mut Context<Self>) {
+        self.use_language(window, cx);
         if let Err(e) = services::settings::save(&self.settings) {
-            self.show_error(format!("Ayarlar kaydedilemedi: {e:#}"), window, cx);
+            self.show_error(t_with("settings_failed", &[("reason", &format!("{e:#}"))]), window, cx);
         }
     }
 }

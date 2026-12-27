@@ -1,4 +1,5 @@
 use super::frames::FrameSource;
+use crate::language::t;
 use crate::models::{CameraConfig, VideoSize};
 use anyhow::{Context, Result, bail, ensure};
 use image::ImageReader;
@@ -22,10 +23,10 @@ pub struct LocalCamera {
 
 impl LocalCamera {
     pub fn start(config: &CameraConfig) -> Result<Self> {
-        ensure!(config.device.exists(), "Seçili kamera bulunamadı. Takılı mı?");
+        ensure!(config.device.exists(), t("camera_missing"));
         Self::start_with(config, READY_JPEG)
             .or_else(|_| Self::start_with(config, MAKE_JPEG))
-            .context("Kamera açılamadı. Başka bir program kullanıyor olabilir")
+            .with_context(|| t("camera_busy"))
     }
 
     fn start_with(config: &CameraConfig, (input, output): (&[&str], &[&str])) -> Result<Self> {
@@ -40,8 +41,8 @@ impl LocalCamera {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .spawn()
-            .context("ffmpeg çalıştırılamadı. Kurulu mu?")?;
-        let video = ffmpeg.stdout.take().context("ffmpeg çıktısı yok")?;
+            .with_context(|| t("ffmpeg_failed"))?;
+        let video = ffmpeg.stdout.take().with_context(|| t("ffmpeg_no_output"))?;
         let mut camera = Self { ffmpeg, frames: read_in_background(video), size: config.size };
         camera.size = picture_size(&camera.next_frame()?)?;
         Ok(camera)
@@ -54,7 +55,7 @@ impl FrameSource for LocalCamera {
     }
 
     fn next_frame(&mut self) -> Result<Vec<u8>> {
-        self.frames.recv_timeout(TIMEOUT).context("Kameradan görüntü gelmiyor")
+        self.frames.recv_timeout(TIMEOUT).with_context(|| t("no_picture"))
     }
 }
 
@@ -83,7 +84,7 @@ fn read_frame(video: &mut impl BufRead) -> Result<Vec<u8>> {
     loop {
         let mut line = String::new();
         if video.read_line(&mut line)? == 0 {
-            bail!("görüntü bitti");
+            bail!(t("picture_ended"));
         }
         if let Some(value) = line.to_lowercase().strip_prefix("content-length:") {
             length = value.trim().parse()?;
@@ -91,7 +92,7 @@ fn read_frame(video: &mut impl BufRead) -> Result<Vec<u8>> {
             break;
         }
     }
-    ensure!(length <= MAX_FRAME, "kare çok büyük");
+    ensure!(length <= MAX_FRAME, t("picture_too_big"));
     let mut frame = vec![0; length];
     video.read_exact(&mut frame)?;
     Ok(frame)
