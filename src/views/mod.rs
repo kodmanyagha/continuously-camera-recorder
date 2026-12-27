@@ -1,0 +1,15 @@
+mod bottom_bar;
+mod camera_bar;
+mod camera_dialog;
+mod camera_form;
+mod camera_menu;
+mod camera_preview;
+mod delete_dialog;
+mod dialog_buttons;
+mod folder_picker;
+pub mod main_window;
+mod minutes_menu;
+mod picture;
+mod settings_dialog;
+mod settings_form;
+mod ui;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Continuously Camera Recorder
+Comment=Kameranın son dakikalarını sürekli kaydeder
+Exec=HOME_FOLDER/.local/bin/continuously-camera-recorder
+Icon=continuously-camera-recorder
+Terminal=false
+Categories=AudioVideo;Video;Recorder;
+Keywords=kamera;kayıt;video;iphone;droidcam;
+StartupWMClass=continuously-camera-recorder

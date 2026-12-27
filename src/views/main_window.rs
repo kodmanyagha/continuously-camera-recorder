@@ -1,0 +1,63 @@
+use crate::models::{CameraState, Settings};
+use crate::services;
+use crate::services::camera::Camera;
+use gpui_kit::component::{ActiveTheme as _, TitleBar, v_flex, window_border};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::*;
+use std::sync::Arc;
+
+pub struct MainWindow {
+    pub settings: Settings,
+    pub camera: Option<Camera>,
+    pub old_preview: Option<Camera>,
+    pub state: CameraState,
+    pub picture: Option<Arc<RenderImage>>,
+    pub ready_seconds: u64,
+    pub saving: bool,
+    camera_watcher: Task<()>,
+    _time_watcher: Task<()>,
+}
+
+impl MainWindow {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        let settings = services::settings::load().unwrap_or_else(|e| {
+            eprintln!("ayarlar okunamadı, varsayılanlar kullanılıyor: {e:#}");
+            Settings::default()
+        });
+        let mut this = Self {
+            settings,
+            camera: None,
+            old_preview: None,
+            state: CameraState::Connecting,
+            picture: None,
+            ready_seconds: 0,
+            saving: false,
+            camera_watcher: Task::ready(()),
+            _time_watcher: Self::watch_ready_time(cx),
+        };
+        this.start_camera(cx);
+        this
+    }
+
+    pub fn on_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.set_window_title("Continuously Camera Recorder");
+        self.camera_watcher = Self::watch_camera(window, cx);
+    }
+}
+
+impl Render for MainWindow {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let own_title_bar = matches!(window.window_decorations(), Decorations::Client { .. });
+        let content = v_flex()
+            .size_full()
+            .bg(cx.theme().background)
+            .text_color(cx.theme().foreground)
+            .when(own_title_bar, |this| {
+                this.child(TitleBar::new().child(div().text_sm().child("Continuously Camera Recorder")))
+            })
+            .child(self.render_camera_bar(cx))
+            .child(self.render_picture(cx))
+            .child(self.render_bottom_bar(cx));
+        window_border().shadow_size(px(0.)).child(content)
+    }
+}
