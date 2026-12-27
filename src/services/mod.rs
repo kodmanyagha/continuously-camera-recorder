@@ -7,6 +7,7 @@ pub mod ffmpeg;
 pub mod frames;
 pub mod local_camera;
 pub mod local_cameras;
+pub mod logs;
 pub mod parts;
 pub mod preview;
 pub mod recorder;

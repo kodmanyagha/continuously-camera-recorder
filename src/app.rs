@@ -57,7 +57,7 @@ fn open_window(cx: &mut App) {
     });
     match opened {
         Ok((window, _)) => cx.global_mut::<AppState>().window = Some(window),
-        Err(error) => eprintln!("pencere açılamadı: {error:#}"),
+        Err(error) => tracing::error!("pencere açılamadı: {error:#}"),
     }
 }
 

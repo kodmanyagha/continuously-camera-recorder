@@ -25,6 +25,15 @@ Açılışta pencere gelmez, uygulama tray'de kayda başlar. Kodu değiştirince
 - Durum: `systemctl --user status continuously-camera-recorder`
 - Açılışta başlamasın: `systemctl --user disable continuously-camera-recorder`
 
+## Loglar
+
+Varsayılan seviye `warn`. `RUST_LOG` ayarlıysa o kullanılır: `RUST_LOG=info cargo run --release`
+
+Kurulu uygulamanın logları: `journalctl --user -u continuously-camera-recorder -f`
+
+Kurulu uygulamada seviyeyi değiştirmek için `~/.config/environment.d/rust-log.conf` dosyasına
+`RUST_LOG=info` yaz, sonra oturumu kapatıp aç.
+
 ## Ayarlar
 
 - Kamera ayarları: DroidCam IP ve port, çözünürlük, FPS, ne kadarının saklanacağı (5 dakika - 24 saat).

@@ -20,7 +20,7 @@ pub fn listen(events: Sender<AppEvent>) {
     let _ = std::fs::remove_file(&path);
     let listener = match UnixListener::bind(&path) {
         Ok(listener) => listener,
-        Err(error) => return eprintln!("tek kopya kontrolü çalışmıyor: {error}"),
+        Err(error) => return tracing::warn!("tek kopya kontrolü çalışmıyor: {error}"),
     };
     thread::spawn(move || {
         for _ in listener.incoming().flatten() {

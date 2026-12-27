@@ -21,7 +21,7 @@ pub struct MainWindow {
 impl MainWindow {
     pub fn new(cx: &mut Context<Self>) -> Self {
         let settings = services::settings::load().unwrap_or_else(|e| {
-            eprintln!("ayarlar okunamadı, varsayılanlar kullanılıyor: {e:#}");
+            tracing::warn!("ayarlar okunamadı, varsayılanlar kullanılıyor: {e:#}");
             Settings::default()
         });
         let mut this = Self {

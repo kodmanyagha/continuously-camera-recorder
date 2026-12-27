@@ -82,7 +82,20 @@ impl SharedState {
     }
 
     fn set_state(&self, state: CameraState) {
-        *self.state.lock() = state;
+        let mut current = self.state.lock();
+        if *current != state {
+            log_state(&state);
+            *current = state;
+        }
+    }
+}
+
+fn log_state(state: &CameraState) {
+    match state {
+        CameraState::Connecting => tracing::info!("kameraya bağlanılıyor"),
+        CameraState::Working(size) => tracing::info!("kamera çalışıyor: {size}"),
+        CameraState::Retrying(reason) => tracing::warn!("kamera hatası, yeniden denenecek: {reason}"),
+        CameraState::Stopped => tracing::info!("kamera durdu"),
     }
 }
 

@@ -4,9 +4,10 @@ mod models;
 mod services;
 mod views;
 
-use services::single_app;
+use services::{logs, single_app};
 
 fn main() {
+    let _log_guard = logs::start();
     let (events, received) = async_channel::unbounded();
     if single_app::show_running_app() {
         return;

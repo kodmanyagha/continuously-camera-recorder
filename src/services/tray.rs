@@ -18,7 +18,7 @@ pub fn start(events: Sender<AppEvent>, wait_for_desktop: bool) -> bool {
     match (AppTray { events }).assume_sni_available(wait_for_desktop).spawn() {
         Ok(_) => true,
         Err(error) => {
-            eprintln!("tray gösterilemedi: {error}");
+            tracing::warn!("tray gösterilemedi: {error}");
             false
         }
     }
